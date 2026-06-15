@@ -1,0 +1,133 @@
+replicaCount: 3
+
+clusterDomain: cluster.local
+podManagementPolicy: OrderedReady
+
+image:
+  registry: docker.io
+  repository: library/rabbitmq
+  tag: 3.13-management
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+auth:
+  username: admin
+  password: "change-me-rabbitmq-password"
+  erlangCookie: "change-me-erlang-cookie-must-be-same-for-all-pods"
+  existingSecret: ""
+  usernameKey: rabbitmq-username
+  passwordKey: rabbitmq-password
+  erlangCookieKey: rabbitmq-erlang-cookie
+
+serviceAccount:
+  create: true
+  name: ""
+
+rbac:
+  create: true
+
+rabbitmq:
+  plugins:
+    - rabbitmq_management
+    - rabbitmq_peer_discovery_k8s
+  additionalConfig: |
+    vm_memory_high_watermark.relative = 0.6
+    disk_free_limit.relative = 2.0
+
+service:
+  type: ClusterIP
+  annotations: {}
+  loadBalancerIP: ""
+  externalTrafficPolicy: ""
+  ports:
+    amqp: 5672
+    management: 15672
+    metrics: 15692
+
+azure:
+  internalLoadBalancer: false
+  loadBalancerResourceGroup: ""
+
+metrics:
+  enabled: false
+
+persistence:
+  enabled: true
+  storageClass: managed-csi
+  accessModes:
+    - ReadWriteOnce
+  size: 20Gi
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 2Gi
+
+startupProbe:
+  enabled: true
+  initialDelaySeconds: 20
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 30
+
+livenessProbe:
+  enabled: true
+  initialDelaySeconds: 60
+  periodSeconds: 30
+  timeoutSeconds: 10
+  failureThreshold: 6
+
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 20
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  fsGroup: 999
+  fsGroupChangePolicy: OnRootMismatch
+
+containerSecurityContext:
+  runAsUser: 999
+  runAsGroup: 999
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+priorityClassName: ""
+
+terminationGracePeriodSeconds: 120
+
+pdb:
+  enabled: true
+  minAvailable: 2
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: rabbitmq.example.cn
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+extraEnv: []
+extraVolumeMounts: []
+extraVolumes: []
+

@@ -1,0 +1,15 @@
+RabbitMQ has been deployed.
+
+Release: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+Service: {{ include "rabbitmq.fullname" . }}
+
+Get the admin password:
+  kubectl -n {{ .Release.Namespace }} get secret {{ include "rabbitmq.secretName" . }} -o jsonpath="{.data.{{ .Values.auth.passwordKey }}}" | base64 -d
+
+Port-forward the management UI:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "rabbitmq.fullname" . }} 15672:{{ .Values.service.ports.management }}
+
+AMQP endpoint inside the cluster:
+  {{ include "rabbitmq.fullname" . }}.{{ .Release.Namespace }}.svc.{{ .Values.clusterDomain }}:{{ .Values.service.ports.amqp }}
+

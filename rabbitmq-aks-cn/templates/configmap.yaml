@@ -1,0 +1,33 @@
+{{- $plugins := .Values.rabbitmq.plugins -}}
+{{- if .Values.metrics.enabled -}}
+{{- $plugins = append $plugins "rabbitmq_prometheus" -}}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "rabbitmq.fullname" . }}-config
+  namespace: {{ include "rabbitmq.namespace" . }}
+  labels:
+    {{- include "rabbitmq.labels" . | nindent 4 }}
+data:
+  enabled_plugins: |
+    [{{- range $index, $plugin := $plugins }}{{ if $index }},{{ end }}{{ $plugin }}{{- end }}].
+  rabbitmq.conf: |
+    cluster_name = {{ include "rabbitmq.fullname" . }}
+    listeners.tcp.default = {{ .Values.service.ports.amqp }}
+    management.tcp.port = {{ .Values.service.ports.management }}
+    loopback_users.guest = false
+
+    cluster_formation.peer_discovery_backend = k8s
+    cluster_formation.k8s.host = kubernetes.default.svc.{{ .Values.clusterDomain }}
+    cluster_formation.k8s.address_type = hostname
+    cluster_formation.k8s.service_name = {{ include "rabbitmq.fullname" . }}-headless
+    cluster_formation.k8s.hostname_suffix = .{{ include "rabbitmq.fullname" . }}-headless.{{ include "rabbitmq.namespace" . }}.svc.{{ .Values.clusterDomain }}
+    cluster_formation.node_cleanup.interval = 30
+    cluster_formation.node_cleanup.only_log_warning = true
+    cluster_partition_handling = autoheal
+    queue_leader_locator = balanced
+
+{{- with .Values.rabbitmq.additionalConfig }}
+{{ . | nindent 4 }}
+{{- end }}

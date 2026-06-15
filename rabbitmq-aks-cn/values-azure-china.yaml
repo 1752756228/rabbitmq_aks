@@ -1,0 +1,29 @@
+# Example overrides for Azure China AKS.
+# Keep docker.io if your AKS subnet can reach Docker Hub.
+# If not, import/mirror the RabbitMQ image into an Azure China ACR (*.azurecr.cn)
+# and point image.registry/repository to that registry path.
+
+image:
+  registry: myregistry.azurecr.cn
+  repository: library/rabbitmq
+  tag: 3.13-management
+
+imagePullSecrets:
+  - name: acr-pull-secret
+
+auth:
+  username: admin
+  password: "REPLACE_WITH_A_STRONG_PASSWORD"
+  erlangCookie: "REPLACE_WITH_A_LONG_RANDOM_COOKIE"
+
+service:
+  type: LoadBalancer
+
+azure:
+  internalLoadBalancer: true
+  loadBalancerResourceGroup: ""
+
+persistence:
+  storageClass: managed-csi
+  size: 20Gi
+

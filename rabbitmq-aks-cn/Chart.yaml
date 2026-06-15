@@ -1,0 +1,6 @@
+apiVersion: v2
+name: rabbitmq
+description: RabbitMQ StatefulSet chart tuned for Azure China AKS
+type: application
+version: 0.1.0
+appVersion: "3.13"
